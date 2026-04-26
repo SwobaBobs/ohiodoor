@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROOM I</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap');
+
+:root {
+  --wood-dark: #1e1008;
+  --wood-mid: #4a2c1a;
+  --wood-light: #7a4a28;
+  --plank: #2d1a0a;
+  --gold: #c8952a;
+  --gold-dim: #6a4e14;
+  --text-warm: #f0d9a0;
+  --text-dim: #8a6a3a;
+  --door-frame: #120800;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; height:100%; overflow:hidden; }
+
+body {
+  background-color: var(--wood-dark);
+  background-image:
+    repeating-linear-gradient(88deg,
+      transparent 0px, rgba(92,56,32,0.13) 1px, transparent 3px, transparent 22px,
+      rgba(60,35,15,0.09) 23px, transparent 25px, transparent 48px),
+    repeating-linear-gradient(180deg,
+      transparent 0px, transparent 119px,
+      rgba(0,0,0,0.18) 119px, rgba(0,0,0,0.18) 121px);
+  font-family: 'IM Fell English', serif;
+  color: var(--text-warm);
+  cursor: default;
+}
+
+body::after {
+  content:'';
+  position:fixed; inset:0;
+  background: radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(6,2,0,0.72) 100%);
+  pointer-events:none; z-index:0;
+}
+
+/* CHEST BORDER */
+#chest {
+  position:fixed; inset:0;
+  border: 32px solid var(--plank);
+  box-shadow:
+    inset 0 0 0 3px var(--gold-dim),
+    inset 0 0 0 7px #180e04,
+    inset 0 0 80px rgba(0,0,0,0.55),
+    0 0 0 2px var(--gold-dim);
+  pointer-events:none; z-index:500;
+}
+
+.nail {
+  position:fixed; width:13px; height:13px;
+  background: radial-gradient(circle at 38% 32%, #ffe066, var(--gold), #4a3208);
+  border-radius:50%;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.85);
+  pointer-events:none; z-index:600;
+}
+.nail.tl{top:19px;left:19px} .nail.tr{top:19px;right:19px}
+.nail.bl{bottom:19px;left:19px} .nail.br{bottom:19px;right:19px}
+
+/* LAYOUT */
+#game {
+  position:relative; width:100vw; height:100vh;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  z-index:1; gap:0;
+}
+
+#room-label {
+  position:fixed; top:20px; left:50%; transform:translateX(-50%);
+  font-family:'Cinzel',serif; font-size:1rem; font-weight:700;
+  color:var(--gold-dim); letter-spacing:0.45em;
+  z-index:10; transition:color 0.6s, text-shadow 0.6s;
+  white-space:nowrap;
+}
+#room-label.lit { color:var(--gold); text-shadow:0 0 22px rgba(200,149,42,0.45); }
+
+#message {
+  position:fixed; top:54px; left:50%; transform:translateX(-50%);
+  font-style:italic; font-size:0.88rem; color:var(--text-dim);
+  z-index:10; text-align:center; white-space:nowrap;
+  min-height:1.4rem; letter-spacing:0.04em;
+}
+
+/* DOOR */
+.door {
+  position:relative; width:128px; height:198px;
+  cursor:pointer; flex-shrink:0;
+  transition:transform 0.18s;
+}
+.door:hover { transform:scale(1.05); }
+.door:hover .df { box-shadow:0 0 0 2px var(--gold), 0 0 28px rgba(200,149,42,0.28), inset 0 0 0 2px var(--gold-dim), 4px 7px 14px rgba(0,0,0,0.7); }
+.door:hover .dl { opacity:1; }
+.door:hover .dh { background:radial-gradient(circle at 38% 38%, #ffd700, var(--gold)); }
+
+.df { /* frame */
+  position:absolute; inset:0;
+  background:var(--door-frame);
+  border:4px solid var(--wood-mid);
+  border-radius:3px 3px 0 0;
+  box-shadow:0 0 0 2px var(--wood-dark), inset 0 0 0 2px #080400, 4px 7px 14px rgba(0,0,0,0.7);
+  transition:box-shadow 0.18s;
+}
+.df::before { /* arch */
+  content:''; position:absolute; top:-2px; left:50%; transform:translateX(-50%);
+  width:55%; height:14px;
+  background:var(--door-frame);
+  border-radius:50% 50% 0 0 / 100% 100% 0 0;
+  border:4px solid var(--wood-mid); border-bottom:none;
+}
+.dl { /* light */
+  position:absolute; inset:5px;
+  background:radial-gradient(ellipse at 50% 55%, #fffbf0 0%, #ffd87a 38%, #c07818 68%, transparent 100%);
+  opacity:0.72; border-radius:2px 2px 0 0;
+  transition:opacity 0.25s;
+}
+.dp { /* panel */
+  position:absolute; inset:13px 17px;
+  border:2px solid rgba(200,149,42,0.25); border-radius:1px;
+}
+.dp::after { content:''; position:absolute; inset:7px; border:1px solid rgba(200,149,42,0.12); }
+.dh { /* handle */
+  position:absolute; right:16px; top:50%; transform:translateY(-50%);
+  width:8px; height:8px; border-radius:50%;
+  background:radial-gradient(circle at 38% 36%, #c8952a, #6a4a10);
+  box-shadow:0 0 4px rgba(0,0,0,0.8); z-index:2;
+  transition:background 0.18s;
+}
+.door-text {
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  text-align:center; padding:18px 10px;
+  font-family:'IM Fell English',serif; font-size:0.7rem;
+  color:rgba(18,8,0,0.88); font-weight:700;
+  line-height:1.55; z-index:3; pointer-events:none;
+  white-space:pre-line;
+}
+
+.door.large { width:158px; height:238px; }
+.door.small { width:90px; height:138px; }
+.door.small .door-text { font-size:0.62rem; }
+
+/* door area */
+#door-area {
+  display:flex; flex-wrap:wrap; gap:34px;
+  align-items:center; justify-content:center;
+  max-width:940px; padding:16px; position:relative;
+}
+
+/* DISTRACTION room */
+.distraction-sign {
+  position:fixed; font-family:'Cinzel',serif;
+  color:#c8952a; pointer-events:none; z-index:8;
+  font-weight:700; animation:flash-sign 0.6s infinite alternate;
+}
+@keyframes flash-sign { from{opacity:1} to{opacity:0.1} }
+.distraction-arrow { position:fixed; font-size:2.5rem; pointer-events:none; z-index:8; animation:flash-sign 0.4s infinite alternate; color:#c8952a; }
+
+/* Copycat */
+@keyframes copycat-delay { 0%,40%{opacity:1} 41%,60%{opacity:0.3} 61%,100%{opacity:1} }
+
+/* Eliminated room */
+.door.eliminated .df { border-color:#3a1a1a; box-shadow:4px 7px 14px rgba(0,0,0,0.9); }
+.door.eliminated .dl { background:radial-gradient(ellipse at 50% 55%, #2a1a1a 0%, #1a0808 60%, transparent 100%); opacity:0.5; }
+.door.eliminated .door-text { color:rgba(80,30,30,0.6); text-decoration:line-through; }
+
+/* Password room */
+#password-wrap {
+  display:none; flex-direction:column; align-items:center; gap:14px; margin-top:10px;
+}
+.keypad {
+  display:grid; grid-template-columns:repeat(3,52px); gap:8px;
+}
+.key {
+  width:52px; height:44px;
+  background:var(--plank); border:2px solid var(--gold-dim);
+  color:var(--text-warm); font-family:'Cinzel',serif; font-size:1rem;
+  cursor:pointer; border-radius:2px;
+  transition:background 0.15s, border-color 0.15s;
+  display:flex; align-items:center; justify-content:center;
+}
+.key:hover { background:var(--wood-mid); border-color:var(--gold); }
+#key-display {
+  font-family:'Cinzel',serif; font-size:1.3rem; color:var(--gold);
+  letter-spacing:0.4em; min-height:2rem; text-align:center;
+  border-bottom:1px solid var(--gold-dim); padding:4px 20px; min-width:160px;
+}
+#wall-code {
+  position:fixed; bottom:80px; left:50%; transform:translateX(-50%);
+  font-family:'IM Fell English',serif; font-style:italic;
+  font-size:0.7rem; color:rgba(120,90,40,0.18);
+  letter-spacing:0.35em; pointer-events:none; z-index:8;
+  transition:color 1s;
+}
+
+/* Sequence room */
+.door.seq-correct .df { box-shadow:0 0 0 2px #4a8a4a, 0 0 20px rgba(74,138,74,0.4), inset 0 0 0 2px #2a5a2a, 4px 7px 14px rgba(0,0,0,0.7); }
+.door.seq-correct .dl { background:radial-gradient(ellipse at 50% 55%, #e8ffe8 0%, #7aff7a 40%, #1a8a1a 68%, transparent 100%); opacity:0.8; }
+
+/* Riddle / win screen */
+#riddle-screen {
+  position:fixed; inset:0; background:rgba(10,5,0,0.97);
+  z-index:3000; display:none; flex-direction:column;
+  align-items:center; justify-content:center; padding:60px 40px; gap:28px;
+  overflow-y:auto;
+}
+#riddle-screen.show { display:flex; }
+#riddle-poem {
+  font-family:'IM Fell English',serif; font-style:italic;
+  font-size:0.88rem; color:var(--text-dim); line-height:2.1;
+  text-align:center; max-width:640px;
+  animation:fade-poem 2s ease forwards;
+}
+@keyframes fade-poem { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+#riddle-input-wrap {
+  display:flex; flex-direction:column; align-items:center; gap:12px;
+  animation:fade-poem 2s ease 1s both;
+}
+#riddle-input {
+  background:transparent; border:none; border-bottom:1px solid var(--gold-dim);
+  color:var(--gold); font-family:'Cinzel',serif; font-size:1.1rem;
+  text-align:center; letter-spacing:0.3em; padding:8px 20px;
+  outline:none; width:260px;
+}
+#riddle-hint { font-style:italic; font-size:0.75rem; color:var(--text-dim); letter-spacing:0.08em; }
+
+#win-screen {
+  position:fixed; inset:0; background:var(--wood-dark);
+  z-index:4000; display:none;
+  flex-direction:column; align-items:center; justify-content:center; gap:22px;
+}
+#win-screen.show { display:flex; }
+#win-title {
+  font-family:'Cinzel',serif; font-size:3rem; font-weight:700;
+  color:var(--gold); letter-spacing:0.25em;
+  animation:glow-p 3s ease-in-out infinite;
+}
+@keyframes glow-p { 0%,100%{text-shadow:0 0 20px rgba(200,149,42,0.4)} 50%{text-shadow:0 0 60px rgba(200,149,42,0.9)} }
+#win-sub {
+  font-style:italic; font-size:1rem; color:var(--text-dim);
+  text-align:center; line-height:2.2; max-width:420px;
+}
+
+/* FAIL overlay */
+#fail-overlay {
+  position:fixed; inset:0; z-index:2000; pointer-events:none; opacity:0;
+}
+#fail-overlay.go { animation:fail-bg 1.9s forwards; }
+@keyframes fail-bg {
+  0%{opacity:0;background:transparent}
+  6%{opacity:1;background:#2a0505}
+  12%{background:transparent}
+  20%{background:#1e0303cc}
+  30%{background:transparent}
+  38%{background:#0a0000}
+  55%{background:#000;opacity:1}
+  100%{background:#000;opacity:1}
+}
+#fail-text {
+  position:fixed; inset:0; z-index:2001;
+  display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px;
+  font-family:'Cinzel',serif; font-size:2.8rem; color:#6b1212;
+  text-shadow:3px 0 #c8952a, -3px 0 #6b1212;
+  letter-spacing:0.18em; opacity:0; pointer-events:none;
+}
+#fail-text.go { animation:fail-txt 1.9s forwards; }
+@keyframes fail-txt {
+  0%{opacity:0} 8%{opacity:1;transform:translate(-5px,3px) skewX(-6deg)}
+  16%{transform:translate(5px,-3px) skewX(5deg);color:#c8952a}
+  24%{transform:translate(0);color:#6b1212}
+  70%{opacity:1} 100%{opacity:0}
+}
+
+/* flicker animation for room 11 */
+@keyframes lf {
+  0%,100%{opacity:0.72} 47%{opacity:0.72} 50%{opacity:0.15} 53%{opacity:0.72}
+  86%{opacity:0.72} 89%{opacity:0.3} 92%{opacity:0.72}
+}
+</style>
+</head>
+<body>
+<div id="chest"></div>
+<div class="nail tl"></div><div class="nail tr"></div>
+<div class="nail bl"></div><div class="nail br"></div>
+
+<div id="game">
+  <div id="room-label">— ROOM I —</div>
+  <div id="message"></div>
+  <div id="door-area"></div>
+  <div id="password-wrap">
+    <div id="key-display"></div>
+    <div class="keypad" id="keypad"></div>
+  </div>
+  <div id="wall-code"></div>
+</div>
+
+<div id="fail-overlay"></div>
+<div id="fail-text"></div>
+
+<div id="riddle-screen">
+  <div id="riddle-poem"></div>
+  <div id="riddle-input-wrap">
+    <div id="riddle-hint">what am i, wanderer?</div>
+    <input id="riddle-input" placeholder="· · · · · ·" maxlength="20" autocomplete="off" spellcheck="false">
+  </div>
+</div>
+
+<div id="win-screen">
+  <div id="win-title">MEMORY</div>
+  <div id="win-sub">you remembered.<br>that was all it ever asked of you.</div>
+</div>
+
+<script>
+// ── AUDIO ──────────────────────────────────────────────────────────────────
+const AC = new (window.AudioContext||window.webkitAudioContext)();
+let audioStarted=false, masterGain;
+
+function startAudio(){
+  if(AC.state==='suspended') AC.resume();
+  if(audioStarted) return; audioStarted=true;
+  masterGain=AC.createGain(); masterGain.gain.setValueAtTime(0,AC.currentTime);
+  masterGain.gain.linearRampToValueAtTime(0.06,AC.currentTime+4);
+  masterGain.connect(AC.destination);
+  [[54.5,'sine'],[57.5,'sine'],[81,'triangle'],[109,'sawtooth']].forEach(([f,t])=>{
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=t; o.frequency.value=f; g.gain.value=0.45;
+    o.connect(g); g.connect(masterGain); o.start();
+  });
+  setInterval(()=>{ if(Math.random()<0.22) crackle(0.025,0.1); },2200);
+}
+function crackle(v,d){
+  const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),dat=b.getChannelData(0);
+  for(let i=0;i<dat.length;i++) dat[i]=Math.random()*2-1;
+  const s=AC.createBufferSource(),g=AC.createGain();
+  s.buffer=b; g.gain.setValueAtTime(v,AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+d);
+  s.connect(g); g.connect(AC.destination); s.start();
+}
+function snd(freqs,type='sine',vol=0.18,delay=0.12){
+  freqs.forEach((f,i)=>{
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=type; o.frequency.value=f;
+    g.gain.setValueAtTime(vol,AC.currentTime+i*delay);
+    g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+i*delay+0.5);
+    o.connect(g); g.connect(AC.destination);
+    o.start(AC.currentTime+i*delay); o.stop(AC.currentTime+i*delay+0.55);
+  });
+}
+function playClick(){ crackle(0.1,0.05); }
+function playOk(){ snd([523,659,784],'sine',0.16,0.13); }
+function playFail(){
+  crackle(0.45,0.35);
+  snd([220,160,100],'sawtooth',0.3,0.12);
+}
+function playWin(){ [0,350,700,1050].forEach(t=>setTimeout(()=>snd([523,659,784],'sine',0.14,0.11),t)); }
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+let room=1, locked=false;
+let copycatInterval=null, eliminateTimeout=null, distractions=[];
+
+// ── HELPERS ────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+function setMsg(t){ $('message').textContent=t; }
+
+function makeDoor(text='', cls=''){
+  const w=document.createElement('div'); w.className='door'+(cls?' '+cls:'');
+  w.innerHTML=`<div class="df"></div><div class="dl"></div><div class="dp"></div><div class="dh"></div><div class="door-text">${text}</div>`;
+  return w;
+}
+
+function doorArea(){ return $('door-area'); }
+
+function clearRoom(){
+  clearInterval(copycatInterval); clearTimeout(eliminateTimeout);
+  distractions.forEach(el=>el.remove()); distractions=[];
+  $('door-area').innerHTML=''; $('door-area').style.cssText='';
+  $('password-wrap').style.display='none'; $('keypad').innerHTML=''; $('key-display').textContent='';
+  $('wall-code').textContent=''; $('wall-code').style.color='';
+  setMsg('');
+}
+
+function fail(){
+  if(locked) return; locked=true;
+  playFail();
+  const ov=$('fail-overlay'), tx=$('fail-text');
+  const words=['WRONG','DENIED','NOT QUITE','BEGIN AGAIN','ERROR'];
+  tx.innerHTML=words[Math.floor(Math.random()*words.length)]+'<br><span style="font-size:0.9rem;color:#7a3a1a;letter-spacing:0.25em">ROOM I</span>';
+  ov.classList.add('go'); tx.classList.add('go');
+  setTimeout(()=>{
+    ov.classList.remove('go'); tx.classList.remove('go');
+    room=1; loadRoom(1); locked=false;
+  },1950);
+}
+
+function next(){
+  if(locked) return; locked=true;
+  setTimeout(()=>{ room++; if(room>20) showRiddle(); else loadRoom(room); locked=false; },480);
+}
+
+// ── ROOMS ──────────────────────────────────────────────────────────────────
+function loadRoom(n){
+  clearRoom();
+  const roman=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
+  const lbl=$('room-label'); lbl.textContent=`— ROOM ${roman[n]} —`;
+  lbl.classList.remove('lit'); void lbl.offsetWidth; lbl.classList.add('lit');
+  document.title=`ROOM ${roman[n]}`;
+  ({1:r1,2:r2,3:r3,4:r4,5:r5,6:r6,7:r7,8:r8,9:r9,10:r10,
+    11:r11,12:r12,13:r13,14:r14,15:r15,16:r16,17:r17,18:r18,19:r19,20:r20})[n]();
+}
+
+function clickDoor(d, correct){
+  d.addEventListener('click',()=>{ startAudio(); playClick(); if(locked) return; if(correct){ playOk(); next(); } else fail(); });
+}
+
+// ROOM 1 — middle says click me, middle correct
+function r1(){
+  setMsg('');
+  const doors=[makeDoor(''),makeDoor('click me'),makeDoor('')];
+  doors.forEach((d,i)=>{ clickDoor(d,i===1); doorArea().appendChild(d); });
+}
+
+// ROOM 2 — middle+right say don't click me, left correct
+function r2(){
+  setMsg('');
+  const doors=[makeDoor(''),makeDoor("don't\nclick me"),makeDoor("don't\nclick me")];
+  doors.forEach((d,i)=>{ clickDoor(d,i===0); doorArea().appendChild(d); });
+}
+
+// ROOM 3 — left says click door on right, right correct
+function r3(){
+  setMsg('');
+  const doors=[makeDoor('click the door\non the right'),makeDoor(''),makeDoor('')];
+  doors.forEach((d,i)=>{ clickDoor(d,i===2); doorArea().appendChild(d); });
+}
+
+// ROOM 4 — left hints at room 5, middle says don't click, right correct
+function r4(){
+  setMsg('');
+  const doors=[
+    makeDoor("don't trust the\nmiddle door in\nthe next room"),
+    makeDoor("don't\nclick me"),
+    makeDoor('')
+  ];
+  doors.forEach((d,i)=>{ clickDoor(d,i===2); doorArea().appendChild(d); });
+}
+
+// ROOM 5 — paradox, middle correct (room 4 told you not to trust middle → click it)
+function r5(){
+  setMsg('');
+  const doors=[
+    makeDoor('the statement\nin the right\ndoor is false'),
+    makeDoor(''),
+    makeDoor('the statement\nin the left\ndoor is true')
+  ];
+  // Logic: if right is true → left is false → contradiction. Middle is the escape.
+  doors.forEach((d,i)=>{ clickDoor(d,i===1); doorArea().appendChild(d); });
+}
+
+// ROOM 6 — left has flashing distractions, right is quiet in corner. LEFT is correct.
+function r6(){
+  setMsg('');
+  const area=doorArea();
+  area.style.position='relative';
+  area.style.width='100%';
+  area.style.height='75vh';
+
+  // Big door in the center — correct
+  const main=makeDoor('','large');
+  main.style.cssText='position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:180px;height:260px;';
+  main.querySelector('.df').style.width='100%';
+  main.querySelector('.df').style.height='100%';
+
+  // Small door tucked in bottom-right corner
+  const corner=makeDoor('','small');
+  corner.style.cssText='position:fixed;bottom:60px;right:70px;width:80px;height:118px;z-index:10;';
+
+  clickDoor(main,true); clickDoor(corner,false);
+  area.appendChild(main); area.appendChild(corner);
+  distractions.push(corner);
+
+  // Flashing signs around left door
+  const signs=[
+    {text:'➤ CLICK ME ➤',top:'25%',left:'5%',size:'1.3rem'},
+    {text:'⬇ HERE ⬇',top:'15%',left:'18%',size:'1.1rem'},
+    {text:'THIS ONE!',top:'35%',left:'2%',size:'0.9rem'},
+    {text:'◀ YES THIS ONE',top:'55%',left:'3%',size:'1rem'},
+    {text:'CLICK ME',top:'20%',left:'30%',size:'1.4rem'},
+  ];
+  signs.forEach(s=>{
+    const el=document.createElement('div');
+    el.className='distraction-sign';
+    el.style.cssText=`top:${s.top};left:${s.left};font-size:${s.size};animation-delay:${Math.random()*0.5}s`;
+    el.textContent=s.text; document.body.appendChild(el); distractions.push(el);
+  });
+}
+
+// ROOM 7 — liar chain. 4 doors each accuse one other. Only one chain is consistent.
+// Door A→C, B→D, C→B, D→A. Correct: Door B (D accuses A, not consistent chain closes on B)
+// Let's set it clearly: A says C, B says D, C says A, D says B → vote tally: A=1,B=1,C=1,D=1
+// Instead: A→B, B→C, C→B, D→A → B gets 2 votes (B and C both point to B... wait)
+// Clear chain: A says "B is correct", B says "C is correct", C says "D is correct", D says "B is correct"
+// B gets 2 votes (A and D). B is correct.
+function r7(){
+  setMsg('trace the chain');
+  const labels=[
+    'Door B\nis correct',
+    'Door C\nis correct',
+    'Door D\nis correct',
+    'Door B\nis correct'
+  ];
+  const area=doorArea();
+  // Add door labels A B C D
+  labels.forEach((txt,i)=>{
+    const d=makeDoor(txt);
+    // Add letter label above
+    const letter=document.createElement('div');
+    letter.style.cssText='text-align:center;font-family:Cinzel,serif;font-size:0.7rem;color:var(--gold-dim);letter-spacing:0.3em;margin-bottom:6px;';
+    letter.textContent='ABCD'[i];
+    const wrap=document.createElement('div');
+    wrap.style.cssText='display:flex;flex-direction:column;align-items:center;';
+    wrap.appendChild(letter); wrap.appendChild(d);
+    clickDoor(d,i===1); // Door B (index 1) is correct
+    area.appendChild(wrap);
+  });
+}
+
+// ROOM 8 — contradiction. Door 1 says "door 2 is lying". Door 2 says "we are both telling the truth". Door 1 correct.
+function r8(){
+  setMsg('only logic will save you');
+  const doors=[
+    makeDoor('door 2\nis lying'),
+    makeDoor('we are both\ntelling\nthe truth')
+  ];
+  doors.forEach((d,i)=>{ clickDoor(d,i===0); doorArea().appendChild(d); });
+}
+
+// ROOM 9 — sequence. 2, 6, 18, ?, 162. Answer: 54. Door labeled 54 is correct.
+function r9(){
+  setMsg('2 · 6 · 18 · ? · 162');
+  const numbers=[12, 36, 54, 72, 108];
+  const area=doorArea(); area.style.flexWrap='wrap'; area.style.maxWidth='95vw';
+  numbers.forEach(n=>{
+    const d=makeDoor(String(n),'small');
+    d.querySelector('.door-text').style.fontSize='1.05rem';
+    d.querySelector('.door-text').style.fontFamily="'Cinzel',serif";
+    clickDoor(d,n===54); area.appendChild(d);
+  });
+}
+
+// ROOM 10 — weight room. "A pound of gold vs a pound of feathers" → equal
+function r10(){
+  setMsg('a pound of gold versus a pound of feathers');
+  const doors=[makeDoor('heavier'),makeDoor('equal'),makeDoor('lighter')];
+  doors.forEach((d,i)=>{ clickDoor(d,i===1); doorArea().appendChild(d); });
+}
+
+// ROOM 11 — odd one out. Mercury, Venus, Earth, Mars, Moon. Moon is not a planet.
+function r11(){
+  setMsg('find the odd one out');
+  const words=['Mercury','Venus','Earth','Mars','Moon'];
+  const area=doorArea(); area.style.maxWidth='95vw';
+  words.forEach((w,i)=>{
+    const d=makeDoor(w,'small');
+    clickDoor(d,i===4); area.appendChild(d); // Moon is not a planet
+  });
+}
+
+// ROOM 12 — negation spiral
+function r12(){
+  setMsg('');
+  const labels=[
+    'an even number\nof these doors\nare correct',
+    'an odd number\nof these doors\nare correct',
+    'door 1\nis correct'
+  ];
+  // If door1 correct → even doors correct. Door3 says door1 correct → door3 also correct = 2 doors = even ✓ BUT
+  // if door1+door3 correct, door2 says odd = false ✓, door1 says even (2) = true ✓. Contradiction: door1 true means 2 correct, but door2 false = only 2, even = true.
+  // Actually: assume door2 correct (odd). Then at least 1 correct. Door3 says door1 correct.
+  // If door2 correct alone → odd=1 ✓. Door1 false (even=0, but 1 is odd). Door3 false (door1 not correct). So door2 alone = 1 correct = odd ✓. Door2 is correct!
+  const doors=labels.map((txt,i)=>{
+    const d=makeDoor(txt);
+    clickDoor(d,i===1); // door 2 correct
+    return d;
+  });
+  doors.forEach(d=>doorArea().appendChild(d));
+}
+
+// ROOM 13 — silent witness. 4 doors with contradictory claims + 1 silent = correct
+function r13(){
+  setMsg('');
+  const labels=[
+    'door 2\nis correct',
+    'door 4\nis correct',
+    'door 1\nis correct',
+    'door 3\nis correct',
+    '' // silent — correct
+  ];
+  const area=doorArea(); area.style.maxWidth='95vw';
+  labels.forEach((txt,i)=>{
+    const d=makeDoor(txt,'small');
+    clickDoor(d,i===4); area.appendChild(d);
+  });
+}
+
+// ROOM 14 — oldest trick. One door says "the answer is never the first door." It IS the first.
+function r14(){
+  setMsg('');
+  const doors=[
+    makeDoor('the answer is\nnever the\nfirst door'),
+    makeDoor(''),
+    makeDoor('')
+  ];
+  doors.forEach((d,i)=>{ clickDoor(d,i===0); doorArea().appendChild(d); });
+}
+
+// ROOM 15 — majority vote. 5 doors each vote for one. Tally wins.
+// A→C, B→C, C→E, D→C, E→B. C gets 3 votes → correct.
+function r15(){
+  setMsg('tally the votes');
+  const labels=[
+    'I vote for\ndoor C',
+    'I vote for\ndoor C',
+    'I vote for\ndoor E',
+    'I vote for\ndoor C',
+    'I vote for\ndoor B'
+  ];
+  const area=doorArea(); area.style.maxWidth='95vw';
+  labels.forEach((txt,i)=>{
+    const d=makeDoor(txt,'small');
+    const letter=document.createElement('div');
+    letter.style.cssText='text-align:center;font-family:Cinzel,serif;font-size:0.65rem;color:var(--gold-dim);letter-spacing:0.3em;margin-bottom:5px;';
+    letter.textContent='ABCDE'[i];
+    const wrap=document.createElement('div');
+    wrap.style.cssText='display:flex;flex-direction:column;align-items:center;';
+    wrap.appendChild(letter); wrap.appendChild(d);
+    clickDoor(d,i===2); // C correct
+    area.appendChild(wrap);
+  });
+}
+
+// ROOM 16 — password. Code carved faintly in wall: 4 7 2. One door with keypad.
+function r16(){
+  setMsg('the walls remember everything');
+  $('password-wrap').style.display='flex';
+  const wc=$('wall-code'); wc.textContent='4   7   2';
+
+  // Fade in wall code slowly for attentive players
+  setTimeout(()=>{ wc.style.color='rgba(140,100,44,0.22)'; },1200);
+
+  let entry='';
+  const display=$('key-display');
+  const kp=$('keypad');
+  [1,2,3,4,5,6,7,8,9,'✕',0,'✓'].forEach(k=>{
+    const btn=document.createElement('div'); btn.className='key'; btn.textContent=k;
+    btn.addEventListener('click',()=>{
+      startAudio(); playClick();
+      if(k==='✕'){ entry=''; display.textContent=''; }
+      else if(k==='✓'){
+        if(entry==='472'){ playOk(); next(); }
+        else{ entry=''; display.textContent=''; fail(); }
+      } else if(entry.length<3){ entry+=k; display.textContent=entry.split('').join('  '); }
+    });
+    kp.appendChild(btn);
+  });
+}
+
+// ROOM 17 — copycat. 3 doors. Two mirror the third in real time. Original (middle) is correct.
+function r17(){
+  setMsg('find the original');
+  const area=doorArea();
+  const phrases=['I hold the key','I am the way','follow me'];
+  let pi=0;
+  const doors=phrases.map((txt,i)=>{
+    const d=makeDoor(i===1?txt:'');
+    clickDoor(d,i===1); // middle is original
+    area.appendChild(d); return d;
+  });
+  // Copycats update with delay
+  copycatInterval=setInterval(()=>{
+    const orig=doors[1].querySelector('.door-text').innerHTML;
+    setTimeout(()=>{ doors[0].querySelector('.door-text').innerHTML=orig; },320);
+    setTimeout(()=>{ doors[2].querySelector('.door-text').innerHTML=orig; },640);
+  },1800);
+  // Cycle original text so copycats visibly lag
+  const texts=['I hold the key','follow me now','I am the way','trust only me','look no further'];
+  setInterval(()=>{ pi=(pi+1)%texts.length; doors[1].querySelector('.door-text').textContent=texts[pi]; },2200);
+}
+
+// ROOM 18 — eliminated. 6 doors. One gets crossed out (but it's correct). Cross out door index 3.
+function r18(){
+  setMsg('one of these is definitely wrong');
+  const area=doorArea(); area.style.maxWidth='95vw';
+  const doors=[];
+  for(let i=0;i<6;i++){
+    const d=makeDoor('','small'); clickDoor(d,i===3); area.appendChild(d); doors.push(d);
+  }
+  eliminateTimeout=setTimeout(()=>{
+    doors[3].classList.add('eliminated');
+    setMsg('this door has been ruled out');
+  },10000);
+}
+
+// ROOM 19 — honest fool. Door 3 says "I have no idea" → correct.
+function r19(){
+  setMsg('');
+  const labels=[
+    'I am\ncorrect',
+    'door 1\nis lying',
+    'I have\nno idea\nwhich door\nis correct'
+  ];
+  const doors=labels.map((txt,i)=>{
+    const d=makeDoor(txt);
+    clickDoor(d,i===2); return d;
+  });
+  doors.forEach(d=>doorArea().appendChild(d));
+}
+
+// ROOM 20 — one plain door, no text, correct
+function r20(){
+  setMsg('');
+  const d=makeDoor('','large');
+  clickDoor(d,true); doorArea().appendChild(d);
+}
+
+// ── RIDDLE + WIN ───────────────────────────────────────────────────────────
+function showRiddle(){
+  const poem=`I am born of passing seconds, yet I outlast every year,
+I gather up the embers, though I never light the flame.
+I settle in the quiet rooms where waking thoughts draw near,
+A silent, steady traveler who never speaks my name.
+
+I keep what you surrender, though I borrow every tone,
+I build a grand cathedral from a single whispered word.
+I show you what you've cherished, though the image stands alone,
+I echo back your footsteps, though your voice is never heard.
+
+You build me halls of marble, yet I fracture at a sigh,
+You swear I am unbroken, though I shatter in the dark.
+I walk beside your waking hours, I never ask you why,
+I leave a quiet imprint on the canvas and the spark.
+
+I am both anchor and compass, I am current and the tide,
+I shelter what you fear to lose, yet guide you how to go.
+I sharpen with the passing seasons, then I blur and hide,
+I am the gentle keeper of the things you used to know.
+
+I leave no wound, but leave a trace upon the inner face,
+I speak without a tongue, and tell the truths you won't confess.
+I am the quiet gallery you walk without a place,
+I am the heavy, tender cloak you wear in loneliness.
+
+I am the ghost within the mirror, never showing age,
+I am the bridge across the years that time itself can't burn.
+I am the quiet rebellion when you turn the final page,
+I am the steady compass pointing where you must return.
+
+What am I, wanderer, that walks beside your days and years,
+Both sanctuary and shadow, both comfort and your tears?
+Name the invisible architect, the phantom in your sight,
+That saves what time has swallowed, and holds it in the light.`;
+
+  $('riddle-poem').textContent=poem;
+  $('riddle-screen').classList.add('show');
+
+  const inp=$('riddle-input');
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){
+      const ans=inp.value.trim().toLowerCase();
+      if(ans==='memory'){ $('riddle-screen').classList.remove('show'); showWin(); }
+      else{ inp.value=''; inp.style.borderBottomColor='#6b1212'; setTimeout(()=>inp.style.borderBottomColor='',800); }
+    }
+  });
+}
+
+function showWin(){
+  $('win-screen').classList.add('show');
+  playWin();
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+document.addEventListener('click',()=>startAudio(),{once:true});
+loadRoom(1);
+</script>
+</body>
+</html>
